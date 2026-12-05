@@ -15,12 +15,24 @@ node_modules
 # Build outputs
 dist
 dist-ssr
+build
 *.local
+*.tsbuildinfo
+
+# Vite cache
+.vite
+.cache
+
+# Test coverage
+coverage
 
 # Environment files
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+
+# Supabase CLI temp files
+supabase/.temp
 
 # Editor & OS files
 .vscode/*
