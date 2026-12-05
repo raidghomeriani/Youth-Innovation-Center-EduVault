@@ -493,6 +493,7 @@ export default function App() {
   const [confirmState, setConfirmState] = useState(null);
   const [toasts, setToasts] = useState([]);
   const supabaseReadyRef = useRef(false);
+  const didInitRef = useRef(false);
 
   const t = useCallback((key) => (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key, [lang]);
 
@@ -682,7 +683,13 @@ export default function App() {
     }
   }, [dbAdd, seedSampleData]);
 
-  useEffect(() => { initDatabase(); }, [initDatabase]);
+  useEffect(() => {
+    // Guard against React StrictMode's double effect invocation, which would
+    // otherwise seed the database twice (duplicate categories, teachers, etc.).
+    if (didInitRef.current) return;
+    didInitRef.current = true;
+    initDatabase();
+  }, [initDatabase]);
 
   const handleLogin = (e) => {
     e.preventDefault();
