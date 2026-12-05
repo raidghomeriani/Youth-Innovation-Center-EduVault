@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html[lang="en"] body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+html[lang="ar"] body {
+  font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+}
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
