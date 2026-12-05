@@ -24,13 +24,26 @@ create index if not exists idx_eduvault_collection
 
 alter table public.eduvault_records enable row level security;
 
+drop policy if exists "Allow public access for EduVault" on public.eduvault_records;
+
 create policy "Allow public access for EduVault"
   on public.eduvault_records
   for all
   using (true)
   with check (true);
 
-alter publication supabase_realtime add table public.eduvault_records;`;
+grant usage on schema public to anon, authenticated;
+
+grant select, insert, update, delete
+  on public.eduvault_records
+  to anon, authenticated;
+
+do $$
+begin
+  alter publication supabase_realtime add table public.eduvault_records;
+exception
+  when duplicate_object then null;
+end $$;`;
 
 const I18N = {
   en: {
