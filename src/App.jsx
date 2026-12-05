@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import {
-  Globe, LogIn, Sparkles, UserPlus, LayoutDashboard, Package, ArrowLeftRight,
+  Globe, LogIn, UserPlus, LayoutDashboard, Package, ArrowLeftRight,
   ClipboardList, FolderKanban, Users, LogOut, Camera, ArrowUpRight, CalendarPlus,
   CheckCircle2, UserCheck, CalendarClock, Activity, PieChart, Database, Search,
   DoorClosed, MapPin, Pencil, Trash2, Printer, X, Upload, Aperture,
@@ -62,8 +62,6 @@ const I18N = {
     password: 'Password',
     createPasswordPlaceholder: 'Create a password',
     signIn: 'Sign In',
-    orQuickAccess: 'or quick access',
-    demoAdminLogin: 'Demo Admin Login',
     fullName: 'Full Name',
     fullNamePlaceholder: 'e.g. Dr. Sarah Chen',
     department: 'Specialty / Dept',
@@ -104,7 +102,6 @@ const I18N = {
     noRecentActivity: 'No recent activity yet. Check out or return items to see live updates.',
     inventoryByCategory: 'Inventory by Category',
     inventorySubtitle: 'Browse, search, and manage all equipment organized by closet and category.',
-    seedSampleData: 'Seed Sample Data',
     addMaterial: 'Add Material',
     editMaterial: 'Edit Material',
     searchPlaceholder: 'Search name, SKU, notes...',
@@ -235,8 +232,6 @@ const I18N = {
     password: 'كلمة المرور',
     createPasswordPlaceholder: 'أنشئ كلمة مرور',
     signIn: 'تسجيل الدخول',
-    orQuickAccess: 'أو دخول سريع',
-    demoAdminLogin: 'دخول تجريبي كمسؤول',
     fullName: 'الاسم الكامل',
     fullNamePlaceholder: 'مثال: د. سارة العلي',
     department: 'التخصص / القسم',
@@ -277,7 +272,6 @@ const I18N = {
     noRecentActivity: 'لا يوجد نشاط حديث بعد. قم بإعارة أو إرجاع المواد لمتابعة التحديثات.',
     inventoryByCategory: 'المخزون حسب الفئة',
     inventorySubtitle: 'تصفح وابحث وأدر جميع المعدات المنظمة حسب الخزانة والفئة.',
-    seedSampleData: 'إضافة بيانات تجريبية',
     addMaterial: 'إضافة مادة',
     editMaterial: 'تعديل المادة',
     searchPlaceholder: 'ابحث بالاسم، المواصفات، الملاحظات...',
@@ -394,24 +388,6 @@ const I18N = {
   }
 };
 
-const DEFAULT_CATEGORIES = [
-  { name: 'Robotics', nameAr: 'الروبوتات', emoji: '🤖', color: 'navy' },
-  { name: 'Electronics', nameAr: 'الإلكترونيات', emoji: '⚡', color: 'orange' },
-  { name: 'Coding and AI', nameAr: 'البرمجة والذكاء الاصطناعي', emoji: '💻', color: 'sky' },
-  { name: 'Astronomy', nameAr: 'علم الفلك', emoji: '🔭', color: 'violet' },
-  { name: '3D modeling and Printing', nameAr: 'النمذجة والطباعة ثلاثية الأبعاد', emoji: '🖨️', color: 'green' },
-  { name: 'Photography and podcast', nameAr: 'التصوير والبودكاست', emoji: '🎙️', color: 'rose' },
-  { name: 'Chemistry lab', nameAr: 'مختبر الكيمياء', emoji: '🧪', color: 'green' }
-];
-
-const DEFAULT_CLOSETS = [
-  { name: 'Closet A — Tech & Robotics', description: 'Main STEM Room, Left Wall' },
-  { name: 'Closet B — Lab & Science', description: 'Science Lab, Locked Cabinet' },
-  { name: 'Closet C — Media Studio', description: 'Photography & Podcast Room' },
-  { name: 'Closet D — 3D & FabLab', description: 'Maker Space, Near Printers' },
-  { name: 'Astronomy Storage', description: 'Rooftop Access Hallway' }
-];
-
 const COLOR_CLASSES = {
   navy: 'bg-[#1B365D]/10 text-[#1B365D] border-[#1B365D]/20',
   sky: 'bg-[#22A7F0]/15 text-[#0d74ad] border-[#22A7F0]/30',
@@ -499,11 +475,7 @@ export default function App() {
 
   const getCategoryDisplayName = useCallback((catName) => {
     const found = categories.find((c) => c.name === catName);
-    if (lang === 'ar') {
-      if (found && found.nameAr) return found.nameAr;
-      const def = DEFAULT_CATEGORIES.find((d) => d.name === catName);
-      if (def) return def.nameAr;
-    }
+    if (lang === 'ar' && found && found.nameAr) return found.nameAr;
     return catName;
   }, [categories, lang]);
 
@@ -584,44 +556,6 @@ export default function App() {
     }
   }, [setCollectionState, showToast]);
 
-  const seedSampleData = useCallback(async (notify = true, teacherIdForDemo = null) => {
-    const sampleItems = [
-      { name: 'LEGO Spike Prime Robotics Kit', category: 'Robotics', closet: 'Closet A — Tech & Robotics', shelf: 'Shelf 1, Bin A1', totalQty: 8, availableQty: 6, condition: 'Excellent', specs: 'Hub + 3 Motors + Color/Distance Sensors', notes: 'Check rechargeable batteries before class.' },
-      { name: 'Arduino Uno R3 Starter Kit', category: 'Electronics', closet: 'Closet A — Tech & Robotics', shelf: 'Shelf 2, Bin B3', totalQty: 15, availableQty: 15, condition: 'Excellent', specs: 'ATmega328P, Breadboard, Jumper Wires, LEDs', notes: 'Includes USB-B cables.' },
-      { name: 'Raspberry Pi 5 AI Vision Kit', category: 'Coding and AI', closet: 'Closet A — Tech & Robotics', shelf: 'Shelf 3, Bin C1', totalQty: 6, availableQty: 6, condition: 'Excellent', specs: '8GB RAM, AI Camera Module, 64GB SD', notes: 'Pre-flashed with Python & OpenCV.' },
-      { name: 'Celestron NexStar 6SE Telescope', category: 'Astronomy', closet: 'Astronomy Storage', shelf: 'Floor Stand 1', totalQty: 2, availableQty: 2, condition: 'Good', specs: '6-inch Schmidt-Cassegrain, GoTo Mount', notes: 'Handle optical tube with care.' },
-      { name: 'PLA Filament Spools (1kg Assorted)', category: '3D modeling and Printing', closet: 'Closet D — 3D & FabLab', shelf: 'Rack 2', totalQty: 12, availableQty: 12, condition: 'Excellent', specs: '1.75mm diameter, White/Blue/Orange/Green', notes: 'Keep sealed in dry bags.' },
-      { name: 'Rode PodMic USB & Boom Arm', category: 'Photography and podcast', closet: 'Closet C — Media Studio', shelf: 'Shelf 1', totalQty: 4, availableQty: 4, condition: 'Good', specs: 'XLR / USB-C Dynamic Broadcast Mic', notes: 'Pop filters stored in pouch.' },
-      { name: 'Borosilicate Beaker Set (50ml–500ml)', category: 'Chemistry lab', closet: 'Closet B — Lab & Science', shelf: 'Upper Shelf 1', totalQty: 10, availableQty: 10, condition: 'Good', specs: 'Heat-resistant 3.3 Borosilicate Glass', notes: 'Inspect for cracks before use.' }
-    ];
-    const createdRefs = [];
-    for (const item of sampleItems) {
-      const created = await dbAdd('materials', { ...item, photo: '', createdAt: Date.now() });
-      createdRefs.push(created);
-    }
-    if (!notify && createdRefs.length >= 2) {
-      const due = new Date();
-      due.setDate(due.getDate() + 2);
-      const dueStr = due.toISOString().split('T')[0];
-      await dbAdd('checkouts', {
-        materialId: createdRefs[0].id, materialName: createdRefs[0].name, materialPhoto: '',
-        teacherId: teacherIdForDemo || 'demo', teacherName: 'Dr. Sarah Chen',
-        qty: 2, dueDate: dueStr, purpose: 'Robotics Club Prep', status: 'active', checkoutDate: Date.now()
-      });
-      await dbAdd('sessions', {
-        title: 'Intro to Robotics & Sensors', date: dueStr, teacherId: teacherIdForDemo || 'demo',
-        teacherName: 'Dr. Sarah Chen', category: 'Robotics', notes: 'STEM Room 101 — 12 students', status: 'planned',
-        items: [
-          { materialId: createdRefs[0].id, materialName: createdRefs[0].name, qty: 4, packed: true },
-          { materialId: createdRefs[1].id, materialName: createdRefs[1].name, qty: 6, packed: false }
-        ],
-        createdAt: Date.now()
-      });
-      await dbAdd('logs', { type: 'checkout', message: `Dr. Sarah Chen → 2x ${createdRefs[0].name}`, timestamp: Date.now() });
-    }
-    if (notify) showToast('Sample materials added!', 'success');
-  }, [dbAdd, showToast]);
-
   const initDatabase = useCallback(async () => {
     setDbStatus('connecting');
     try {
@@ -641,24 +575,9 @@ export default function App() {
       setCheckouts(buckets.checkouts);
       setSessions(buckets.sessions);
       setLogs(buckets.logs);
-
-      if (buckets.categories.length === 0) {
-        for (const c of DEFAULT_CATEGORIES) await dbAdd('categories', { ...c, createdAt: Date.now() });
-      }
-      if (buckets.closets.length === 0) {
-        for (const cl of DEFAULT_CLOSETS) await dbAdd('closets', { ...cl, createdAt: Date.now() });
-      }
-      let defaultTeacherId = buckets.teachers[0]?.id || null;
-      if (buckets.teachers.length === 0) {
-        const t1 = await dbAdd('teachers', { name: 'Dr. Sarah Chen', email: 'admin@yic.org', password: 'admin', department: 'Robotics & AI', role: 'Admin', createdAt: Date.now() });
-        defaultTeacherId = t1.id;
-        await dbAdd('teachers', { name: 'Prof. Omar Benali', email: 'omar@yic.org', password: '1234', department: 'Chemistry & Astronomy', role: 'Teacher', createdAt: Date.now() });
-      }
-      if (buckets.materials.length === 0) await seedSampleData(false, defaultTeacherId);
     } catch {
       supabaseReadyRef.current = false;
       setDbStatus('setup_needed');
-      let loaded = false;
       try {
         const raw = localStorage.getItem(LOCAL_FALLBACK_KEY);
         if (raw) {
@@ -670,18 +589,10 @@ export default function App() {
           setCheckouts(parsed.checkouts || []);
           setSessions(parsed.sessions || []);
           setLogs(parsed.logs || []);
-          loaded = (parsed.categories || []).length > 0;
         }
       } catch {}
-      if (!loaded) {
-        for (const c of DEFAULT_CATEGORIES) await dbAdd('categories', { ...c, createdAt: Date.now() });
-        for (const cl of DEFAULT_CLOSETS) await dbAdd('closets', { ...cl, createdAt: Date.now() });
-        const t1 = await dbAdd('teachers', { name: 'Dr. Sarah Chen', email: 'admin@yic.org', password: 'admin', department: 'Robotics & AI', role: 'Admin', createdAt: Date.now() });
-        await dbAdd('teachers', { name: 'Prof. Omar Benali', email: 'omar@yic.org', password: '1234', department: 'Chemistry & Astronomy', role: 'Teacher', createdAt: Date.now() });
-        await seedSampleData(false, t1.id);
-      }
     }
-  }, [dbAdd, seedSampleData]);
+  }, []);
 
   useEffect(() => {
     // Guard against React StrictMode's double effect invocation, which would
@@ -698,12 +609,6 @@ export default function App() {
     if (!found) { setLoginError(t('invalidCredentials')); return; }
     setLoginError('');
     setCurrentTeacher(found);
-    setCurrentTab('dashboard');
-  };
-
-  const handleDemoLogin = () => {
-    const admin = teachers[0] || { id: 'demo-admin', name: 'Dr. Sarah Chen', email: 'admin@yic.org', department: 'Robotics & AI', role: 'Admin' };
-    setCurrentTeacher(admin);
     setCurrentTab('dashboard');
   };
 
@@ -963,8 +868,6 @@ export default function App() {
                 </div>
                 {loginError && <div className="text-xs text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl">{loginError}</div>}
                 <button type="submit" className="w-full py-3 bg-[#1B365D] hover:bg-[#122645] text-white font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2"><LogIn className="w-4 h-4" /><span>{t('signIn')}</span></button>
-                <div className="relative my-4"><div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-200" /></div><div className="relative flex justify-center text-xs"><span className="px-2 bg-white text-slate-400">{t('orQuickAccess')}</span></div></div>
-                <button type="button" onClick={handleDemoLogin} className="w-full py-2.5 bg-[#F7941D]/10 hover:bg-[#F7941D]/20 text-[#b86506] border border-[#F7941D]/30 font-bold rounded-xl text-sm transition flex items-center justify-center gap-2"><Sparkles className="w-4 h-4 text-[#F7941D]" /><span>{t('demoAdminLogin')}</span></button>
               </form>
             ) : (
               <form onSubmit={handleSignup} className="space-y-3.5">
@@ -1163,7 +1066,6 @@ export default function App() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div><h2 className="text-2xl font-extrabold text-[#1B365D]">{t('navInventory')}</h2><p className="text-sm text-slate-500 mt-0.5">{t('inventorySubtitle')}</p></div>
                 <div className="flex flex-wrap gap-2">
-                  <button onClick={() => seedSampleData(true)} className="px-3.5 py-2.5 bg-white hover:bg-slate-50 text-[#1B365D] border border-slate-200 text-xs font-bold rounded-xl transition flex items-center gap-1.5"><Database className="w-3.5 h-3.5 text-[#39B54A]" /><span>{t('seedSampleData')}</span></button>
                   <button onClick={() => openMaterialModal()} className="px-4 py-2.5 bg-[#1B365D] hover:bg-[#122645] text-white text-sm font-bold rounded-xl shadow-sm transition flex items-center gap-2"><Camera className="w-4 h-4 text-[#22A7F0]" /><span>{t('addMaterial')}</span></button>
                 </div>
               </div>
